@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Cute Slideshow</title>
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+    font-family:Arial, sans-serif;
+    overflow:hidden;
+    height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    flex-direction:column;
+
+    background:linear-gradient(-45deg,#ffb6e6,#b6d8ff,#ffd6f3,#c7e7ff);
+    background-size:400% 400%;
+    animation:bgMove 12s ease infinite;
+}
+
+@keyframes bgMove{
+    0%{background-position:0% 50%;}
+    50%{background-position:100% 50%;}
+    100%{background-position:0% 50%;}
+}
+
+.title{
+    color:white;
+    font-size:2rem;
+    margin-bottom:20px;
+    text-shadow:0 0 15px white;
+}
+
+/* Slideshow */
+
+.slideshow{
+    position:relative;
+    width:90%;
+    max-width:700px;
+    height:450px;
+    overflow:hidden;
+    border-radius:25px;
+    background:white;
+    box-shadow:0 0 25px rgba(255,255,255,0.6);
+}
+
+.slide{
+    position:absolute;
+    width:100%;
+    height:100%;
+    opacity:0;
+    transition:opacity 1s ease;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+}
+
+.slide.active{
+    opacity:1;
+    z-index:2;
+}
+
+.slide img{
+    width:85%;
+    height:85%;
+    object-fit:cover;
+    border-radius:20px;
+    animation:zoom 8s linear infinite;
+}
+
+@keyframes zoom{
+    0%{
+        transform:scale(1);
+    }
+
+    100%{
+        transform:scale(1.08);
+    }
+}
+
+/* Explosion Effect */
+
+.explode img{
+    animation:explode 1s forwards;
+}
+
+@keyframes explode{
+    0%{
+        transform:scale(1);
+        opacity:1;
+    }
+
+    100%{
+        transform:scale(1.7) rotate(10deg);
+        opacity:0;
+        filter:blur(10px);
+    }
+}
+
+/* Buttons */
+
+.controls{
+    margin-top:20px;
+    display:flex;
+    gap:15px;
+    flex-wrap:wrap;
+    justify-content:center;
+}
+
+button,
+label{
+    padding:12px 24px;
+    border:none;
+    border-radius:30px;
+    background:white;
+    color:#ff69b4;
+    cursor:pointer;
+    font-weight:bold;
+    box-shadow:0 0 15px rgba(255,255,255,0.8);
+    transition:0.3s;
+}
+
+button:hover,
+label:hover{
+    transform:scale(1.05);
+}
+
+input{
+    display:none;
+}
+
+/* Floating hearts */
+
+.heart{
+    position:absolute;
+    bottom:-50px;
+    pointer-events:none;
+    animation:floatHeart linear infinite;
+}
+
+@keyframes floatHeart{
+    0%{
+        transform:translateY(0);
+        opacity:0;
+    }
+
+    10%{
+        opacity:0.8;
+    }
+
+    100%{
+        transform:translateY(-120vh) rotate(360deg);
+        opacity:0;
+    }
+}
+
+</style>
+</head>
+
+<body>
+
+<h1 class="title">💖 Cute Slideshow 💙</h1>
+
+<div class="slideshow" id="slideshow">
+
+    <!-- DEFAULT IMAGE -->
+
+    <div class="slide active">
+                        <img src="images/IMG_8818.jpg">
+         <img src="images/IMG_0639.jpg">
+         <img src="images/IMG_0640.jpg">
+         <img src="images/IMG_0868.jpeg">
+        <img src="images/IMG_3455.PNG">
+        <img src="images/IMG_8712.jpeg">
+        <img src="images/IMG_8818.jpg">
+         <img src="images/IMG_8819.jpg">
+                <img src="images/IMG_8820.jpg">
+                        <img src="images/IMG_9041.jpeg">
+                        <img src="images/IMG_9043.jpeg">
+                        <img src="images/IMG_9044.JPG">
+                        <img src="images/me%20and%20her.jpeg">
+                        <img src="images/me%20and%20her%202.jpeg">
+                        <img src="images/me%20and%20her%201.jpeg">
+       
+        
+    </div>
+
+</div>
+
+<div class="controls">
+
+    <label>
+       
+        <input type="file" id="imageUpload" multiple accept="image/*">
+    </label>
+
+    <button id="playBtn">▶ Play</button>
+
+    <button id="pauseBtn">⏸ Pause</button>
+
+</div>
+
+<!-- MUSIC -->
+<!-- REPLACE music/song.mp3 WITH YOUR SONG -->
+
+<audio id="music" loop>
+    <source src="music/Alessia%20Cara%20-%20Wild%20Things%20(Official%20Audio).mp3" type="audio/mp3">
+</audio>
+
+<script>
+
+const slideshow = document.getElementById("slideshow");
+
+const upload = document.getElementById("imageUpload");
+
+const playBtn = document.getElementById("playBtn");
+
+const pauseBtn = document.getElementById("pauseBtn");
+
+const music = document.getElementById("music");
+
+let slides = document.querySelectorAll(".slide");
+
+let current = 0;
+
+let slideshowInterval = null;
+
+/* ADD MULTIPLE IMAGES */
+
+upload.addEventListener("change", function(e){
+
+    const files = e.target.files;
+
+    for(let file of files){
+
+        const reader = new FileReader();
+
+        reader.onload = function(event){
+
+            const slide = document.createElement("div");
+
+            slide.classList.add("slide");
+
+            slide.innerHTML = `
+                <img src="${event.target.result}">
+            `;
+
+            slideshow.appendChild(slide);
+
+            slides = document.querySelectorAll(".slide");
+        };
+
+        reader.readAsDataURL(file);
+    }
+});
+
+/* PLAY BUTTON */
+
+playBtn.addEventListener("click", ()=>{
+
+    if(slideshowInterval) return;
+
+    music.play();
+
+    slideshowInterval = setInterval(nextSlide, 4000);
+
+});
+
+/* PAUSE BUTTON */
+
+pauseBtn.addEventListener("click", ()=>{
+
+    clearInterval(slideshowInterval);
+
+    slideshowInterval = null;
+
+    music.pause();
+
+});
+
+/* NEXT SLIDE */
+
+function nextSlide(){
+
+    if(slides.length <= 1) return;
+
+    slides[current].classList.add("explode");
+
+    setTimeout(()=>{
+
+        slides[current].classList.remove("active");
+        slides[current].classList.remove("explode");
+
+        current = (current + 1) % slides.length;
+
+        slides[current].classList.add("active");
+
+    },900);
+}
+
+/* FLOATING HEARTS */
+
+function createHeart(){
+
+    const heart = document.createElement("div");
+
+    heart.classList.add("heart");
+
+    const emojis = ["💖","💙","✨","💕"];
+
+    heart.innerHTML = emojis[Math.floor(Math.random()*emojis.length)];
+
+    heart.style.left = Math.random()*100 + "vw";
+
+    heart.style.fontSize = (15 + Math.random()*20) + "px";
+
+    heart.style.animationDuration = (5 + Math.random()*5) + "s";
+
+    document.body.appendChild(heart);
+
+    setTimeout(()=>{
+
+        heart.remove();
+
+    },10000);
+}
+
+setInterval(createHeart,500);
+
+</script>
+
+</body>
+</html>
